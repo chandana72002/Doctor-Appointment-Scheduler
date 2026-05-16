@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Patient Dashboard</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+	<link rel="stylesheet" th:href="@{/app.css}">
+</head>
+<body>
+	<div class="page-shell">
+		<nav class="site-nav">
+			<div class="brand-lockup">
+				<div class="brand-mark">
+					<img th:src="@{/sign.jpg}" alt="MedNova mark">
+				</div>
+				<div class="brand-copy">
+					<strong>Patient Dashboard</strong>
+					<span th:text="${patient.displayName + ' • ' + patient.city}">Patient</span>
+				</div>
+			</div>
+			<div class="nav-links">
+				<a class="nav-link is-active" th:href="@{/home}">Dashboard</a>
+				<a class="nav-link" th:href="@{/docdetails}">Find Doctors</a>
+				<a class="nav-link" th:href="@{/userdetails}">My Appointments</a>
+				<a class="nav-link" th:href="@{/logout}">Logout</a>
+			</div>
+		</nav>
+
+		<div class="flash-stack">
+			<div class="flash flash-success" th:if="${message}" th:text="${message}">Message</div>
+			<div class="flash flash-error" th:if="${error}" th:text="${error}">Error</div>
+		</div>
+
+		<section class="hero">
+			<div class="hero-copy">
+				<span class="eyebrow">Patient Care Workspace</span>
+				<h1 class="hero-title" th:text="${'Welcome back, ' + patient.displayName + '.'}">Welcome back.</h1>
+				<p>
+					Review your active appointments, explore specialists, and move from request to consultation
+					with clear status tracking and a responsive dashboard.
+				</p>
+				<div class="hero-actions">
+					<a class="button" th:href="@{/docdetails}">Book New Appointment</a>
+					<a class="button-ghost" th:href="@{/userdetails}">Review My Schedule</a>
+				</div>
+				<div class="metric-grid">
+					<div class="metric-card">
+						<strong th:text="${stats.totalAppointments}">0</strong>
+						<span>Total Appointments</span>
+					</div>
+					<div class="metric-card">
+						<strong th:text="${stats.upcomingAppointments}">0</strong>
+						<span>Upcoming Visits</span>
+					</div>
+					<div class="metric-card">
+						<strong th:text="${stats.confirmedAppointments}">0</strong>
+						<span>Confirmed Slots</span>
+					</div>
+					<div class="metric-card">
+						<strong th:text="${stats.virtualAppointments}">0</strong>
+						<span>Virtual Consults</span>
+					</div>
+				</div>
+			</div>
+			<div class="hero-visual">
+				<div class="visual-frame">
+					<img th:src="@{/doc.png}" alt="Doctor illustration">
+				</div>
+				<div class="mini-panel" th:if="${nextAppointment != null}">
+					<span class="eyebrow">Next Appointment</span>
+					<h3 class="panel-title" th:text="${nextAppointment.docName}">Doctor</h3>
+					<p class="muted" th:text="${nextAppointment.docSpecial}">Specialty</p>
+					<div class="split-line">
+						<span th:text="${nextAppointment.displayDate}">Date</span>
+						<span th:text="${nextAppointment.timeSlot}">Time</span>
+						<span th:text="${nextAppointment.mode}">Mode</span>
+					</div>
+				</div>
+				<div class="empty-state" th:if="${nextAppointment == null}">
+					No upcoming appointment yet. Explore specialists and request your first slot.
+				</div>
+			</div>
+		</section>
+
+		<section class="page-section dashboard-grid">
+			<div>
+				<div class="section-head">
+					<div>
+						<h2 class="section-title">Recent Activity</h2>
+						<p class="section-copy">Your latest requested, confirmed, completed, or cancelled appointments.</p>
+					</div>
+				</div>
+				<div class="list-shell" th:if="${!#lists.isEmpty(recentAppointments)}">
+					<article class="list-item" th:each="appointment : ${recentAppointments}" th:with="statusName=${appointment.status.name()}">
+						<div class="appointment-head">
+							<div>
+								<h3 class="panel-title" th:text="${appointment.docName}">Doctor</h3>
+								<p class="muted" th:text="${appointment.docSpecial}">Specialty</p>
+							</div>
+							<span class="status-badge"
+								th:classappend="${statusName == 'CONFIRMED'} ? ' badge-confirmed' : (${statusName == 'CANCELLED'} ? ' badge-cancelled' : (${statusName == 'COMPLETED'} ? ' badge-completed' : ' badge-requested'))"
+								th:text="${appointment.status.label}">
+								Status
+							</span>
+						</div>
+						<div class="split-line">
+							<span th:text="${appointment.displayDate}">Date</span>
+							<span th:text="${appointment.timeSlot}">Time</span>
+							<span th:text="${appointment.mode}">Mode</span>
+							<span th:text="${appointment.priority}">Priority</span>
+						</div>
+						<p class="muted" th:if="${appointment.symptoms != null and !appointment.symptoms.isEmpty()}" th:text="${appointment.symptoms}">Symptoms</p>
+					</article>
+				</div>
+				<div class="empty-state" th:if="${#lists.isEmpty(recentAppointments)}">
+					No appointment activity yet. Use the doctor directory to request your first consultation.
+				</div>
+			</div>
+			<div>
+				<div class="section-head">
+					<div>
+						<h2 class="section-title">Featured Specialists</h2>
+						<p class="section-copy">High-context profiles help you choose the right fit quickly.</p>
+					</div>
+				</div>
+				<div class="list-shell">
+					<article class="doctor-card" th:each="doctor : ${featuredDoctors}">
+						<div class="doctor-head">
+							<div>
+								<h3 class="panel-title" th:text="${doctor.name}">Doctor</h3>
+								<p class="muted" th:text="${doctor.specialization}">Specialization</p>
+							</div>
+							<span class="pill" th:text="${doctor.yearsOfExperience + ' yrs'}">Experience</span>
+						</div>
+						<p class="muted" th:text="${doctor.bio}">Bio</p>
+						<div class="tag-row">
+							<span class="tag" th:text="${doctor.hospitalName}">Hospital</span>
+							<span class="pill" th:text="${doctor.consultationModes}">Modes</span>
+						</div>
+					</article>
+				</div>
+			</div>
+		</section>
+	</div>
+</body>
+</html>

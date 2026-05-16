@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>My Appointments</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+	<link rel="stylesheet" th:href="@{/app.css}">
+</head>
+<body>
+	<div class="page-shell">
+		<nav class="site-nav">
+			<div class="brand-lockup">
+				<div class="brand-mark">
+					<img th:src="@{/sign.jpg}" alt="MedNova mark">
+				</div>
+				<div class="brand-copy">
+					<strong>My Appointments</strong>
+					<span th:text="${patient.displayName + ' • Appointment timeline'}">Appointments</span>
+				</div>
+			</div>
+			<div class="nav-links">
+				<a class="nav-link" th:href="@{/home}">Dashboard</a>
+				<a class="nav-link" th:href="@{/docdetails}">Doctors</a>
+				<a class="nav-link is-active" th:href="@{/userdetails}">My Appointments</a>
+				<a class="nav-link" th:href="@{/logout}">Logout</a>
+			</div>
+		</nav>
+
+		<div class="flash-stack">
+			<div class="flash flash-success" th:if="${message}" th:text="${message}">Message</div>
+			<div class="flash flash-error" th:if="${error}" th:text="${error}">Error</div>
+		</div>
+
+		<section class="page-section">
+			<div class="section-head">
+				<div>
+					<h1 class="section-title">Appointment Timeline</h1>
+					<p class="section-copy">Track requests, confirmed consultations, completed visits, and cancellations in one place.</p>
+				</div>
+			</div>
+			<div class="metric-grid">
+				<div class="metric-card">
+					<strong th:text="${stats.totalAppointments}">0</strong>
+					<span>Total Appointments</span>
+				</div>
+				<div class="metric-card">
+					<strong th:text="${stats.upcomingAppointments}">0</strong>
+					<span>Upcoming Visits</span>
+				</div>
+				<div class="metric-card">
+					<strong th:text="${stats.activeAppointments}">0</strong>
+					<span>Active Requests</span>
+				</div>
+				<div class="metric-card">
+					<strong th:text="${stats.completedAppointments}">0</strong>
+					<span>Completed Visits</span>
+				</div>
+			</div>
+		</section>
+
+		<section class="page-section">
+			<div class="appointment-grid" th:if="${!#lists.isEmpty(appointments)}">
+				<article class="appointment-card"
+					th:each="appointment : ${appointments}"
+					th:with="statusName=${appointment.status.name()}">
+					<div class="appointment-head">
+						<div>
+							<h3 class="panel-title" th:text="${appointment.docName}">Doctor</h3>
+							<p class="muted" th:text="${appointment.docSpecial}">Specialization</p>
+						</div>
+						<span class="status-badge"
+							th:classappend="${statusName == 'CONFIRMED'} ? ' badge-confirmed' : (${statusName == 'CANCELLED'} ? ' badge-cancelled' : (${statusName == 'COMPLETED'} ? ' badge-completed' : ' badge-requested'))"
+							th:text="${appointment.status.label}">
+							Status
+						</span>
+					</div>
+					<div class="detail-grid">
+						<div class="detail-block">
+							<span>Date</span>
+							<strong th:text="${appointment.displayDate}">Date</strong>
+						</div>
+						<div class="detail-block">
+							<span>Time</span>
+							<strong th:text="${appointment.timeSlot}">Time</strong>
+						</div>
+						<div class="detail-block">
+							<span>Mode</span>
+							<strong th:text="${appointment.mode}">Mode</strong>
+						</div>
+						<div class="detail-block">
+							<span>Priority</span>
+							<strong th:text="${appointment.priority}">Priority</strong>
+						</div>
+					</div>
+					<p class="muted" th:if="${appointment.symptoms != null and !appointment.symptoms.isEmpty()}" th:text="${appointment.symptoms}">Symptoms</p>
+					<div class="appointment-actions">
+						<form method="post" th:action="@{/cancel}" th:if="${statusName != 'CANCELLED' and statusName != 'COMPLETED'}">
+							<input type="hidden" name="appId" th:value="${appointment.appId}">
+							<button class="button-ghost" type="submit">Cancel Appointment</button>
+						</form>
+						<a class="button" th:href="@{/docdetails}" th:if="${statusName == 'COMPLETED' or statusName == 'CANCELLED'}">Book Again</a>
+					</div>
+				</article>
+			</div>
+			<div class="empty-state" th:if="${#lists.isEmpty(appointments)}">
+				No appointments found. Browse the doctor directory to request your first consultation.
+			</div>
+		</section>
+	</div>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Patient Registration</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+	<link rel="stylesheet" th:href="@{/app.css}">
+</head>
+<body>
+	<div class="auth-shell">
+		<section class="auth-hero">
+			<div>
+				<div class="brand-lockup">
+					<div class="brand-mark">
+						<img th:src="@{/sign.jpg}" alt="MedNova mark">
+					</div>
+					<div class="brand-copy">
+						<strong>Patient Onboarding</strong>
+						<span>Simple registration, richer patient profile</span>
+					</div>
+				</div>
+				<span class="eyebrow">Patient Setup</span>
+				<h1 class="auth-title">Create your account and start booking with better context.</h1>
+				<p class="section-copy">
+					Add the basics once, then use your profile across doctor search, appointment requests,
+					and personal scheduling dashboards.
+				</p>
+			</div>
+			<div class="credentials">
+				<div class="credential-card">
+					<strong>What’s New</strong>
+					<code>Profile data</code>
+					<code>Dashboard analytics</code>
+					<code>Structured appointments</code>
+				</div>
+				<a class="button-ghost" th:href="@{/patlog}">Already have a patient account?</a>
+			</div>
+		</section>
+
+		<section class="auth-card glass-card">
+			<div class="flash-stack">
+				<div class="flash flash-error" th:if="${error}" th:text="${error}">Error</div>
+			</div>
+			<h2 class="auth-title">Patient Registration</h2>
+			<form class="stack-form" method="post" th:action="@{/registered}">
+				<div class="form-row">
+					<div class="field">
+						<label for="fullName">Full Name</label>
+						<input id="fullName" name="fullName" type="text" placeholder="Alex Carter" required>
+					</div>
+					<div class="field">
+						<label for="city">City</label>
+						<input id="city" name="city" type="text" placeholder="Bengaluru">
+					</div>
+				</div>
+				<div class="form-row">
+					<div class="field">
+						<label for="email">Email Address</label>
+						<input id="email" name="email" type="email" placeholder="alex@example.com" required>
+					</div>
+					<div class="field">
+						<label for="phoneNumber">Phone Number</label>
+						<input id="phoneNumber" name="phoneNumber" type="tel" placeholder="9876543210">
+					</div>
+				</div>
+				<div class="field">
+					<label for="password">Password</label>
+					<input id="password" name="password" type="password" placeholder="Choose a password" required>
+				</div>
+				<button class="button" type="submit">Create Patient Account</button>
+			</form>
+			<p class="auth-footer">Already registered? <a th:href="@{/patlog}">Sign in here</a>.</p>
+		</section>
+	</div>
+</body>
+</html>

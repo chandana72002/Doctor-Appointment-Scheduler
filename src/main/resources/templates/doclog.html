@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Doctor Login</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+	<link rel="stylesheet" th:href="@{/app.css}">
+</head>
+<body>
+	<div class="auth-shell">
+		<section class="auth-hero">
+			<div>
+				<div class="brand-lockup">
+					<div class="brand-mark">
+						<img th:src="@{/sign.jpg}" alt="MedNova mark">
+					</div>
+					<div class="brand-copy">
+						<strong>Doctor Workspace</strong>
+						<span>Review requests and manage clinic flow</span>
+					</div>
+				</div>
+				<span class="eyebrow">Advanced Clinical Workspace</span>
+				<h1 class="auth-title">Confirm visits, monitor priorities, and complete appointments cleanly.</h1>
+				<p class="section-copy">
+					The doctor dashboard brings together upcoming consultations, urgent cases, and appointment actions
+					in a single responsive workspace.
+				</p>
+				<div class="pill-row">
+					<span class="pill">Doctor metrics</span>
+					<span class="pill">Status actions</span>
+					<span class="pill">Priority handling</span>
+				</div>
+			</div>
+			<div class="credentials">
+				<div class="credential-card">
+					<strong>Demo Doctor Access</strong>
+					<code th:text="${demoEmail}">doctor@example.com</code>
+					<code th:text="${demoPassword}">password</code>
+				</div>
+				<a class="button-ghost" th:href="@{/}">Back to Overview</a>
+			</div>
+		</section>
+
+		<section class="auth-card glass-card">
+			<div class="flash-stack">
+				<div class="flash flash-success" th:if="${message}" th:text="${message}">Message</div>
+				<div class="flash flash-error" th:if="${error}" th:text="${error}">Error</div>
+			</div>
+			<h2 class="auth-title">Doctor Login</h2>
+			<p class="section-copy">Sign in to manage schedule requests and patient appointments.</p>
+			<form class="auth-form" method="post" th:action="@{/authenticatedoc}">
+				<div class="field">
+					<label for="email">Email Address</label>
+					<input id="email" name="email" type="email" placeholder="doctor@hospital.com" required>
+				</div>
+				<div class="field">
+					<label for="password">Password</label>
+					<input id="password" name="password" type="password" placeholder="Enter your password" required>
+				</div>
+				<button class="button-secondary" type="submit">Open Doctor Workspace</button>
+			</form>
+			<p class="auth-footer">Need an account? <a th:href="@{/registerdoc}">Create a doctor profile</a>.</p>
+		</section>
+	</div>
+</body>
+</html>

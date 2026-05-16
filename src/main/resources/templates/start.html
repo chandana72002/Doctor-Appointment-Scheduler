@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>MedNova Scheduler</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+	<link rel="stylesheet" th:href="@{/app.css}">
+</head>
+<body>
+	<div class="page-shell">
+		<nav class="site-nav">
+			<div class="brand-lockup">
+				<div class="brand-mark">
+					<img th:src="@{/sign.jpg}" alt="MedNova mark">
+				</div>
+				<div class="brand-copy">
+					<strong>MedNova Scheduler</strong>
+					<span>Modern care delivery for patients and doctors</span>
+				</div>
+			</div>
+			<div class="nav-links">
+				<a class="nav-link is-active" th:href="@{/}">Overview</a>
+				<a class="nav-link" th:href="@{/patlog}">Patient Login</a>
+				<a class="nav-link" th:href="@{/doclog}">Doctor Login</a>
+			</div>
+		</nav>
+
+		<section class="hero">
+			<div class="hero-copy">
+				<span class="eyebrow">Advanced Digital Hospital Workflow</span>
+				<h1 class="hero-title">Book, track, and manage appointments in one intelligent workspace.</h1>
+				<p>
+					This upgraded project now supports richer doctor profiles, appointment states, booking intelligence,
+					dashboard analytics, and a modern responsive UI for both patients and care teams.
+				</p>
+				<div class="hero-actions">
+					<a class="button" th:href="@{/patlog}">Enter Patient Portal</a>
+					<a class="button-secondary" th:href="@{/doclog}">Open Doctor Workspace</a>
+					<a class="button-ghost" th:href="@{/register}">Create Patient Account</a>
+				</div>
+				<div class="hero-stat-grid">
+					<div class="metric-card">
+						<strong th:text="${doctorCount}">0</strong>
+						<span>Active Specialists</span>
+					</div>
+					<div class="metric-card">
+						<strong th:text="${specializationCount}">0</strong>
+						<span>Specialty Tracks</span>
+					</div>
+					<div class="metric-card">
+						<strong th:text="${#lists.size(modeOptions)}">0</strong>
+						<span>Consultation Modes</span>
+					</div>
+				</div>
+			</div>
+			<div class="hero-visual">
+				<div class="visual-frame">
+					<img th:src="@{/doc.png}" alt="Medical dashboard illustration">
+				</div>
+				<div class="tag-row">
+					<span class="tag" th:each="mode : ${modeOptions}" th:text="${mode}">Mode</span>
+				</div>
+			</div>
+		</section>
+
+		<section class="page-section">
+			<div class="section-head">
+				<div>
+					<h2 class="section-title">Featured Doctors</h2>
+					<p class="section-copy">Seeded demo specialists make the upgraded platform usable immediately after boot.</p>
+				</div>
+			</div>
+			<div class="card-grid">
+				<article class="doctor-card" th:each="doctor : ${featuredDoctors}">
+					<div class="doctor-head">
+						<div>
+							<h3 class="panel-title" th:text="${doctor.name}">Doctor Name</h3>
+							<p class="muted" th:text="${doctor.specialization}">Specialization</p>
+						</div>
+						<span class="status-badge badge-confirmed" th:text="${doctor.yearsOfExperience + ' yrs'}">12 yrs</span>
+					</div>
+					<p class="muted" th:text="${doctor.bio}">Doctor bio</p>
+					<div class="detail-grid">
+						<div class="detail-block">
+							<span>Hospital</span>
+							<strong th:text="${doctor.hospitalName}">Hospital</strong>
+						</div>
+						<div class="detail-block">
+							<span>Consultation Fee</span>
+							<strong th:text="${'Rs. ' + doctor.consultationFee}">Rs. 0</strong>
+						</div>
+					</div>
+					<div class="tag-row">
+						<span class="tag" th:text="${doctor.city + ', ' + doctor.state}">City</span>
+						<span class="pill" th:text="${doctor.consultationModes}">Modes</span>
+					</div>
+				</article>
+			</div>
+		</section>
+
+		<section class="page-section">
+			<div class="summary-grid">
+				<div class="info-card">
+					<h3 class="panel-title">Patient Experience</h3>
+					<p class="muted">Browse specialists, filter by city or specialty, select a slot, and track appointment progress from requested to completed.</p>
+					<a class="button" th:href="@{/patlog}">Patient Login</a>
+				</div>
+				<div class="info-card">
+					<h3 class="panel-title">Doctor Workspace</h3>
+					<p class="muted">Review requests, confirm consultations, complete cases, and see live schedule metrics from one dashboard.</p>
+					<a class="button-secondary" th:href="@{/doclog}">Doctor Login</a>
+				</div>
+				<div class="info-card">
+					<h3 class="panel-title">Quick Start</h3>
+					<p class="muted">Register a patient or doctor account, or use the demo credentials from the login screens to explore the upgraded workflow instantly.</p>
+					<div class="stack-inline">
+						<a class="button-ghost" th:href="@{/register}">Register Patient</a>
+						<a class="button-ghost" th:href="@{/registerdoc}">Register Doctor</a>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<p class="footer-note">Advanced Spring Boot scheduling demo with analytics, status flows, and responsive UI.</p>
+	</div>
+</body>
+</html>

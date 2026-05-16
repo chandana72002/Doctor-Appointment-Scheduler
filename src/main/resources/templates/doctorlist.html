@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Doctor Directory</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+	<link rel="stylesheet" th:href="@{/app.css}">
+	<script defer th:src="@{/portal.js}"></script>
+</head>
+<body>
+	<div class="page-shell">
+		<nav class="site-nav">
+			<div class="brand-lockup">
+				<div class="brand-mark">
+					<img th:src="@{/sign.jpg}" alt="MedNova mark">
+				</div>
+				<div class="brand-copy">
+					<strong>Doctor Directory</strong>
+					<span th:text="${patient.displayName + ' • Search & book smarter'}">Directory</span>
+				</div>
+			</div>
+			<div class="nav-links">
+				<a class="nav-link" th:href="@{/home}">Dashboard</a>
+				<a class="nav-link is-active" th:href="@{/docdetails}">Doctors</a>
+				<a class="nav-link" th:href="@{/userdetails}">My Appointments</a>
+				<a class="nav-link" th:href="@{/logout}">Logout</a>
+			</div>
+		</nav>
+
+		<div class="flash-stack">
+			<div class="flash flash-success" th:if="${message}" th:text="${message}">Message</div>
+			<div class="flash flash-error" th:if="${error}" th:text="${error}">Error</div>
+		</div>
+
+		<section class="hero">
+			<div class="hero-copy">
+				<span class="eyebrow">Smart Booking Experience</span>
+				<h1 class="hero-title">Filter specialists, compare profiles, and lock in the right slot.</h1>
+				<p>
+					Use the live filters to refine the directory, then choose a doctor and complete the booking panel
+					with date, time, mode, and consultation details.
+				</p>
+				<div class="toolbar">
+					<input class="field" data-filter-search type="search" placeholder="Search by doctor, specialty, hospital">
+					<select data-filter-specialization>
+						<option value="">All Specialties</option>
+						<option th:each="specialization : ${specializations}" th:value="${specialization}" th:text="${specialization}">Specialty</option>
+					</select>
+					<select data-filter-city>
+						<option value="">All Cities</option>
+						<option th:each="city : ${cities}" th:value="${city}" th:text="${city}">City</option>
+					</select>
+					<select data-filter-mode>
+						<option value="">All Modes</option>
+						<option th:each="mode : ${modeOptions}" th:value="${mode}" th:text="${mode}">Mode</option>
+					</select>
+				</div>
+			</div>
+			<div class="hero-visual">
+				<div class="mini-panel">
+					<span class="eyebrow">Booking Tips</span>
+					<p class="muted">Requested appointments stay visible in your dashboard until the doctor confirms, completes, or cancels them.</p>
+					<div class="tag-row">
+						<span class="tag" th:each="slot, slotStat : ${timeSlots}" th:if="${slotStat.index < 4}" th:text="${slot}">Time</span>
+					</div>
+				</div>
+				<div class="mini-panel">
+					<span class="eyebrow">What You Can Set</span>
+					<div class="pill-row">
+						<span class="pill">Priority</span>
+						<span class="pill">Consultation mode</span>
+						<span class="pill">Symptoms / notes</span>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section class="page-section two-column">
+			<div>
+				<div class="section-head">
+					<div>
+						<h2 class="section-title">Available Doctors</h2>
+						<p class="section-copy">Choose a doctor card to populate the booking form automatically.</p>
+					</div>
+				</div>
+				<div class="doctor-grid" data-doctor-directory>
+					<article class="doctor-card"
+						th:each="entry : ${doctor}"
+						data-doctor-card
+						th:attr="data-id=${entry.email},data-name=${entry.name},data-specialization=${entry.specialization},data-city=${entry.city},data-hospital=${entry.hospitalName},data-modes=${entry.consultationModes},data-days=${entry.availableDays}">
+						<div class="doctor-head">
+							<div>
+								<h3 class="panel-title" th:text="${entry.name}">Doctor</h3>
+								<p class="muted" th:text="${entry.specialization}">Specialization</p>
+							</div>
+							<span class="pill" th:text="${entry.yearsOfExperience + ' yrs'}">Experience</span>
+						</div>
+						<p class="muted" th:text="${entry.bio}">Bio</p>
+						<div class="detail-grid">
+							<div class="detail-block">
+								<span>Hospital</span>
+								<strong th:text="${entry.hospitalName}">Hospital</strong>
+							</div>
+							<div class="detail-block">
+								<span>Fee</span>
+								<strong th:text="${'Rs. ' + entry.consultationFee}">Fee</strong>
+							</div>
+							<div class="detail-block">
+								<span>Available Days</span>
+								<strong th:text="${entry.availableDays}">Days</strong>
+							</div>
+							<div class="detail-block">
+								<span>Location</span>
+								<strong th:text="${entry.city + ', ' + entry.state}">Location</strong>
+							</div>
+						</div>
+						<div class="tag-row">
+							<span class="tag" th:text="${entry.degree}">Degree</span>
+							<span class="pill" th:text="${entry.consultationModes}">Modes</span>
+						</div>
+						<button class="button" type="button" data-select-doctor>Select Doctor</button>
+					</article>
+				</div>
+			</div>
+
+			<aside class="form-card booking-panel">
+				<div class="section-head">
+					<div>
+						<h2 class="section-title">Book Appointment</h2>
+						<p class="section-copy">Choose a doctor card first, then complete the request.</p>
+					</div>
+				</div>
+				<div class="selected-doctor" data-selected-doctor>
+					<strong>Select a doctor</strong>
+					<span>The chosen profile will appear here.</span>
+					<p>Use the directory cards on the left to populate this booking form.</p>
+				</div>
+				<form class="stack-form" method="post" th:action="@{/assignment}">
+					<input type="hidden" name="docId" data-booking-doctor-id>
+					<input type="hidden" name="docName" data-booking-doctor-name>
+					<input type="hidden" name="docSpecial" data-booking-doctor-special>
+					<div class="field">
+						<label for="date">Appointment Date</label>
+						<input id="date" name="date" type="date" th:attr="min=${today}" required>
+					</div>
+					<div class="field">
+						<label for="timeSlot">Time Slot</label>
+						<select id="timeSlot" name="timeSlot" required>
+							<option value="">Choose a slot</option>
+							<option th:each="slot : ${timeSlots}" th:value="${slot}" th:text="${slot}">Time</option>
+						</select>
+					</div>
+					<div class="form-row">
+						<div class="field">
+							<label for="mode">Consultation Mode</label>
+							<select id="mode" name="mode" data-booking-mode>
+								<option th:each="mode : ${modeOptions}" th:value="${mode}" th:text="${mode}">Mode</option>
+							</select>
+						</div>
+						<div class="field">
+							<label for="priority">Priority</label>
+							<select id="priority" name="priority">
+								<option th:each="priority : ${priorityOptions}" th:value="${priority}" th:text="${priority}">Priority</option>
+							</select>
+						</div>
+					</div>
+					<div class="field">
+						<label for="symptoms">Symptoms / Notes</label>
+						<textarea id="symptoms" name="symptoms" placeholder="Describe symptoms, reason for visit, or context for the doctor."></textarea>
+					</div>
+					<button class="button-secondary" type="submit">Submit Appointment Request</button>
+				</form>
+			</aside>
+		</section>
+	</div>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Doctor Workspace</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+	<link rel="stylesheet" th:href="@{/app.css}">
+</head>
+<body>
+	<div class="page-shell">
+		<nav class="site-nav">
+			<div class="brand-lockup">
+				<div class="brand-mark">
+					<img th:src="@{/sign.jpg}" alt="MedNova mark">
+				</div>
+				<div class="brand-copy">
+					<strong>Doctor Workspace</strong>
+					<span th:text="${doctorProfile.name + ' • ' + doctorProfile.specialization}">Doctor</span>
+				</div>
+			</div>
+			<div class="nav-links">
+				<a class="nav-link is-active" th:href="@{/patientlist}">Schedule</a>
+				<a class="nav-link" th:href="@{/logout}">Logout</a>
+			</div>
+		</nav>
+
+		<div class="flash-stack">
+			<div class="flash flash-success" th:if="${message}" th:text="${message}">Message</div>
+			<div class="flash flash-error" th:if="${error}" th:text="${error}">Error</div>
+		</div>
+
+		<section class="hero">
+			<div class="hero-copy">
+				<span class="eyebrow">Clinical Operations Dashboard</span>
+				<h1 class="hero-title" th:text="${doctorProfile.name}">Doctor Name</h1>
+				<p th:text="${doctorProfile.bio}">Doctor bio.</p>
+				<div class="tag-row">
+					<span class="tag" th:text="${doctorProfile.specialization}">Specialization</span>
+					<span class="pill" th:text="${doctorProfile.hospitalName}">Hospital</span>
+					<span class="pill" th:text="${doctorProfile.consultationModes}">Modes</span>
+				</div>
+				<div class="metric-grid">
+					<div class="metric-card">
+						<strong th:text="${stats.totalAppointments}">0</strong>
+						<span>Total Appointments</span>
+					</div>
+					<div class="metric-card">
+						<strong th:text="${stats.todayAppointments}">0</strong>
+						<span>Today’s Queue</span>
+					</div>
+					<div class="metric-card">
+						<strong th:text="${stats.pendingAppointments}">0</strong>
+						<span>Pending Requests</span>
+					</div>
+					<div class="metric-card">
+						<strong th:text="${stats.highPriorityAppointments}">0</strong>
+						<span>Priority Cases</span>
+					</div>
+				</div>
+			</div>
+			<div class="hero-visual">
+				<div class="profile-card">
+					<div class="profile-head">
+						<div>
+							<h3 class="panel-title">Profile Snapshot</h3>
+							<p class="muted">Availability and fee signals help patients book with more confidence.</p>
+						</div>
+						<span class="pill" th:text="${doctorProfile.yearsOfExperience + ' yrs'}">Experience</span>
+					</div>
+					<div class="detail-grid">
+						<div class="detail-block">
+							<span>Consultation Fee</span>
+							<strong th:text="${'Rs. ' + doctorProfile.consultationFee}">Fee</strong>
+						</div>
+						<div class="detail-block">
+							<span>Available Days</span>
+							<strong th:text="${doctorProfile.availableDays}">Days</strong>
+						</div>
+						<div class="detail-block">
+							<span>Location</span>
+							<strong th:text="${doctorProfile.city + ', ' + doctorProfile.state}">Location</strong>
+						</div>
+						<div class="detail-block">
+							<span>Degree</span>
+							<strong th:text="${doctorProfile.degree}">Degree</strong>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section class="page-section">
+			<div class="section-head">
+				<div>
+					<h2 class="section-title">Appointment Queue</h2>
+					<p class="section-copy">Confirm, complete, or cancel appointments directly from the workspace.</p>
+				</div>
+			</div>
+			<div class="appointment-grid" th:if="${!#lists.isEmpty(appointments)}">
+				<article class="appointment-card"
+					th:each="appointment : ${appointments}"
+					th:with="statusName=${appointment.status.name()}">
+					<div class="appointment-head">
+						<div>
+							<h3 class="panel-title" th:text="${appointment.patientName}">Patient</h3>
+							<p class="muted" th:text="${appointment.email}">Patient email</p>
+						</div>
+						<span class="status-badge"
+							th:classappend="${statusName == 'CONFIRMED'} ? ' badge-confirmed' : (${statusName == 'CANCELLED'} ? ' badge-cancelled' : (${statusName == 'COMPLETED'} ? ' badge-completed' : ' badge-requested'))"
+							th:text="${appointment.status.label}">
+							Status
+						</span>
+					</div>
+					<div class="detail-grid">
+						<div class="detail-block">
+							<span>Date</span>
+							<strong th:text="${appointment.displayDate}">Date</strong>
+						</div>
+						<div class="detail-block">
+							<span>Time</span>
+							<strong th:text="${appointment.timeSlot}">Time</strong>
+						</div>
+						<div class="detail-block">
+							<span>Mode</span>
+							<strong th:text="${appointment.mode}">Mode</strong>
+						</div>
+						<div class="detail-block">
+							<span>Priority</span>
+							<strong th:text="${appointment.priority}">Priority</strong>
+						</div>
+					</div>
+					<p class="muted" th:if="${appointment.symptoms != null and !appointment.symptoms.isEmpty()}" th:text="${appointment.symptoms}">Symptoms</p>
+					<div class="appointment-actions">
+						<form method="post" th:action="@{/appointment/status}" th:if="${statusName == 'REQUESTED'}">
+							<input type="hidden" name="appId" th:value="${appointment.appId}">
+							<input type="hidden" name="status" value="CONFIRMED">
+							<button class="button" type="submit">Confirm</button>
+						</form>
+						<form method="post" th:action="@{/appointment/status}" th:if="${statusName == 'REQUESTED' or statusName == 'CONFIRMED'}">
+							<input type="hidden" name="appId" th:value="${appointment.appId}">
+							<input type="hidden" name="status" value="COMPLETED">
+							<button class="button-secondary" type="submit">Mark Completed</button>
+						</form>
+						<form method="post" th:action="@{/cancel}" th:if="${statusName != 'CANCELLED' and statusName != 'COMPLETED'}">
+							<input type="hidden" name="appId" th:value="${appointment.appId}">
+							<button class="button-ghost" type="submit">Cancel</button>
+						</form>
+					</div>
+				</article>
+			</div>
+			<div class="empty-state" th:if="${#lists.isEmpty(appointments)}">
+				No appointments are scheduled yet. New patient requests will appear here.
+			</div>
+		</section>
+	</div>
+</body>
+</html>
